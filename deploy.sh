@@ -327,6 +327,11 @@ at most 5 + 40 x 0.1 x 0.6 x 15 = 41 failures; a hang is seen only as the canary
 and the deadline rolls back whatever has not passed. Unbounded: what the SLIs cannot see - a wrong answer
 with status 200 inside the threshold.
 EOF
+  # ITSM-44: the flag switches of this change, each with its expiry (also posted to the incident channel).
+  if (( ${#FLAG_SWITCHES[@]} > 0 )); then
+    printf '\n## Flag switches (ITSM-44)\n\nEvery switch of the production flag in this run, under this change record; the flag expires on\n%s and must be removed from flagd and the code by then.\n\n' "$FLAG_EXPIRES"
+    printf -- '- %s\n' "${FLAG_SWITCHES[@]}"
+  fi
 }
 
 # write_record <promoted|rolled-back> <reason>: $RELEASE_RECORD_DIR/CHANGE.md with R-23's front matter.
@@ -457,6 +462,16 @@ mapfile -t FLAG_PERCENTS < <(yq '.lab6_deploy.flag.steps[].percent' "$CONFIG_FIL
 mapfile -t flag_durations < <(yq '.lab6_deploy.flag.steps[].min_duration' "$CONFIG_FILE" 2>/dev/null || true)
 FLAG_MIN_S=()
 for d in "${flag_durations[@]}"; do FLAG_MIN_S+=("$(dur_seconds "$d")"); done
+# ITSM-44 (Lab 4 postmortem): every production flag switch carries a change record and an expiry, and is posted to
+# the incident channel. The expiry is the date by which the flag must be removed from the code and from flagd
+# (a release flag is inventory with a carrying cost: Hodgson); lab6_deploy.flag.expiry, 14 days when absent.
+FLAG_EXPIRY=$(yq '.lab6_deploy.flag.expiry // "14d"' "$CONFIG_FILE")
+FLAG_EXPIRES=$(date -u -d "@$(( STARTED_S + $(dur_seconds "$FLAG_EXPIRY") ))" +%Y-%m-%dT%H:%M:%SZ)
+CHANGE_ID="CHG-${STARTED//[-:]/}"
+# The incident channel: INCIDENT_CHANNEL_WEBHOOK (a Slack-compatible incoming webhook) when set; the post never
+# blocks or fails a release. Always also logged with the [incident-channel] prefix, which run.log keeps.
+INCIDENT_CHANNEL_WEBHOOK=${INCIDENT_CHANNEL_WEBHOOK:-}
+FLAG_SWITCHES=()
 # The upstreams of the Caddyfile: 2 (stable, canary) or 3 (stable, canary, shadow).
 NUP=$(grep -oE 'weighted_round_robin([[:space:]]+[0-9]+)+' <<<"$CADDYFILE_TEMPLATE" | awk '{ print NF - 1 }')
 # weights <stable> <canary> [<shadow>]: one weight per upstream, the shadow at 0 unless given.
@@ -541,10 +556,24 @@ flag_value() {
     | jq -r 'if (.value | type) == "boolean" then (.value | tostring) else empty end' 2>/dev/null || true
 }
 
-# flag_to <percent>: set the flag and, for 0 and 100, wait (at most 10 s) until flagd answers accordingly.
+# post_incident_channel <text>: ITSM-44's automatic post of a flag change.
+post_incident_channel() {
+  local text=$1
+  log "[incident-channel] $text"
+  if [[ -n $INCIDENT_CHANNEL_WEBHOOK ]]; then
+    curl -sS --max-time 3 -o /dev/null -H 'Content-Type: application/json' \
+      -d "$(jq -n --arg t "$text" '{text: $t}')" "$INCIDENT_CHANNEL_WEBHOOK" 2>/dev/null \
+      || log "[incident-channel] the webhook did not answer; the change record still holds the switch"
+  fi
+}
+
+# flag_to <percent>: set the flag and, for 0 and 100, wait (at most 10 s) until flagd answers accordingly. Every
+# switch is listed in the change record with its expiry and posted to the incident channel (ITSM-44).
 flag_to() {
   local p=$1 want i
   set_flag_percent "$p" || return 1
+  FLAG_SWITCHES+=("$(now_utc) $FLAG_NAME -> $p % on (change $CHANGE_ID, flag expires $FLAG_EXPIRES)")
+  post_incident_channel "flag $FLAG_NAME set to $p % on for $CANDIDATE - change $CHANGE_ID, flag expires $FLAG_EXPIRES"
   case $p in 0) want=false ;; 100) want=true ;; *) sleep 2; return 0 ;; esac
   for i in $(seq 1 10); do
     [[ $(flag_value) == "$want" ]] && return 0
@@ -559,7 +588,7 @@ rollback() {
   log "ROLL BACK: $reason"
   if [[ $RELEASE_STRATEGY == flag ]]; then
     retry flag_to 0 || die "could not turn the flag off"
-    record_action closed-loop "flag $FLAG_NAME to 0 % (roll back): $reason"
+    record_action closed-loop "flag $FLAG_NAME to 0 % (roll back, expires $FLAG_EXPIRES): $reason"
   else
     retry set_weights $(weights 100 0) || die "could not set the weights back to 100/0"
     record_action closed-loop "set weights $(weights 100 0 | tr ' ' /) (roll back): $reason"
@@ -571,7 +600,7 @@ promote() {
   local reason=$1
   if [[ $RELEASE_STRATEGY == flag ]]; then
     retry flag_to 100 || rollback "promotion failed: flagd did not take the flag at 100 %"
-    record_action closed-loop "flag $FLAG_NAME to 100 % (promote): $reason"
+    record_action closed-loop "flag $FLAG_NAME to 100 % (promote; remove the flag by $FLAG_EXPIRES): $reason"
   else
     retry set_weights $(weights 0 100) || rollback "promotion failed: Caddy did not take weights 0/100"
     record_action closed-loop "set weights $(weights 0 100 | tr ' ' /) (promote): $reason"
@@ -585,7 +614,7 @@ record_action read-only "read Caddy's weights before the change: $current"
 if [[ $RELEASE_STRATEGY == flag ]]; then
   # The stack starts with the flag on for everyone (the Core runs are canary runs): off first, then the candidate.
   retry flag_to 0 || die "could not turn the flag off before the change"
-  record_action closed-loop "flag $FLAG_NAME to 0 % before the candidate starts (dark)"
+  record_action closed-loop "flag $FLAG_NAME to 0 % before the candidate starts (dark; expires $FLAG_EXPIRES)"
 fi
 if [[ $current != "$(weights 100 0)" ]]; then
   retry set_weights $(weights 100 0) || die "could not put the canary at weight 0 before the change"
@@ -657,7 +686,7 @@ for (( i = 0; i < nphases; i++ )); do
 
   if [[ ${P_KIND[i]} == flag ]]; then
     retry flag_to "${P_ARG[i]}" || rollback "flagd did not take the flag at ${P_ARG[i]} %"
-    record_action closed-loop "flag $FLAG_NAME to ${P_ARG[i]} % ($phase)"
+    record_action closed-loop "flag $FLAG_NAME to ${P_ARG[i]} % ($phase; expires $FLAG_EXPIRES)"
   else
     retry set_weights ${P_ARG[i]} || rollback "Caddy did not take weights ${P_ARG[i]}"
     record_action closed-loop "set weights $(tr ' ' / <<<"${P_ARG[i]}") ($phase)"

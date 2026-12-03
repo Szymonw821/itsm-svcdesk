@@ -22,6 +22,7 @@ lab6_deploy:
                                        # above the 120 a hang answers, so a hung candidate never leaves the shadow
   flag:                                # Stretch 2: RELEASE_STRATEGY=flag ramps the flag instead of the weights
     name: svcdesk-2-1
+    expiry: 14d                        # ITSM-44: every flag switch is recorded with this expiry
     steps:
       - {percent: 10, min_duration: 45s}
       - {percent: 50, min_duration: 20s}
