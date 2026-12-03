@@ -1,0 +1,50 @@
+17:53:56 candidate itsmlab.local/lab6-candidate:2475ebad0e5a, stable ghcr.io/swasik/svcdesk-v2-seeded:2.0.0, strategy canary
+17:53:56 config: SLO window 30d; availability 0.99 (max burn 10); latency 0.99 under 0.15s (max burn 10); min_requests 150; interval 5s; timeout 165s; steps 10 50 % for 45 20 s
+17:53:56 Prometheus http://prometheus:9090; Caddy admin http://edge:2019
+17:53:56 gate: availability fails above 10 % 5xx (burn 10 x 99.01 %), latency above 10 % slower than 0.15s (burn 10 x 99.01 %, le="0.15"), each only with at least 5 bad searches
+17:53:56 action [read-only] read Caddy's weights before the change: 100 0 0
+ Container itsmlab6-626f0e5a-svcdesk-canary-1 Recreate 
+ Container itsmlab6-626f0e5a-svcdesk-canary-1 Recreated 
+ Container itsmlab6-626f0e5a-svcdesk-canary-1 Starting 
+ Container itsmlab6-626f0e5a-svcdesk-canary-1 Started 
+ Container itsmlab6-626f0e5a-svcdesk-canary-1 Waiting 
+ Container itsmlab6-626f0e5a-svcdesk-canary-1 Healthy 
+17:53:57 svcdesk-canary runs itsmlab.local/lab6-candidate:2475ebad0e5a
+17:53:57 action [closed-loop] start svcdesk-canary with the candidate at weight 0
+17:53:59 Prometheus: stable track 2.0.0, canary track 2.1.0-rc.2
+17:53:59 action [read-only] read svcdesk_build_info of both tracks from Prometheus (stable 2.0.0, canary 2.1.0-rc.2)
+17:53:59 action [read-only] read the canary's starting counters from Prometheus for shadow (weights 0/0/100, mirror only)
+17:53:59 weights now 0 0 100
+17:53:59 action [closed-loop] set weights 0/0/100 (shadow (weights 0/0/100, mirror only))
+17:54:05 shadow (weights 0/0/100, mirror only), 6s: canary 0 searches, 0 5xx (0 %), 0 slower than 0.15s (0 %)
+17:54:10 shadow (weights 0/0/100, mirror only), 11s: canary 174 searches, 1 5xx (0.5747126437 %), 0 slower than 0.15s (0 %)
+17:54:15 shadow (weights 0/0/100, mirror only), 16s: canary 374 searches, 1 5xx (0.2673796791 %), 0 slower than 0.15s (0 %)
+17:54:15 action [read-only] read the canary's SLIs from Prometheus (3 looks so far)
+17:54:15 shadow (weights 0/0/100, mirror only) passed: 374 canary searches, 0.2673796791 % 5xx, 0 % slow, after 16s
+17:54:15 action [read-only] read the canary's starting counters from Prometheus for step 1/2 (weight 10 %)
+17:54:15 weights now 90 10 0
+17:54:15 action [closed-loop] set weights 90/10/0 (step 1/2 (weight 10 %))
+17:54:23 step 1/2 (weight 10 %), 8s: canary 200 searches, 1 5xx (0.5 %), 0 slower than 0.15s (0 %)
+17:54:28 step 1/2 (weight 10 %), 13s: canary 250 searches, 1 5xx (0.4 %), 0 slower than 0.15s (0 %)
+17:54:33 step 1/2 (weight 10 %), 18s: canary 270 searches, 1 5xx (0.3703703704 %), 0 slower than 0.15s (0 %)
+17:54:39 step 1/2 (weight 10 %), 24s: canary 290 searches, 1 5xx (0.3448275862 %), 0 slower than 0.15s (0 %)
+17:54:44 step 1/2 (weight 10 %), 29s: canary 310 searches, 1 5xx (0.3225806452 %), 0 slower than 0.15s (0 %)
+17:54:49 step 1/2 (weight 10 %), 34s: canary 330 searches, 1 5xx (0.303030303 %), 0 slower than 0.15s (0 %)
+17:54:54 step 1/2 (weight 10 %), 39s: canary 350 searches, 1 5xx (0.2857142857 %), 0 slower than 0.15s (0 %)
+17:54:59 step 1/2 (weight 10 %), 44s: canary 370 searches, 2 5xx (0.5405405405 %), 0 slower than 0.15s (0 %)
+17:55:05 step 1/2 (weight 10 %), 50s: canary 390 searches, 2 5xx (0.5128205128 %), 0 slower than 0.15s (0 %)
+17:55:05 action [read-only] read the canary's SLIs from Prometheus (12 looks so far)
+17:55:05 step 1/2 (weight 10 %) passed: 390 canary searches, 0.5128205128 % 5xx, 0 % slow, after 50s
+17:55:05 action [read-only] read the canary's starting counters from Prometheus for step 2/2 (weight 50 %)
+17:55:05 weights now 50 50 0
+17:55:05 action [closed-loop] set weights 50/50/0 (step 2/2 (weight 50 %))
+17:55:11 step 2/2 (weight 50 %), 6s: canary 0 searches, 0 5xx (0 %), 0 slower than 0.15s (0 %)
+17:55:17 step 2/2 (weight 50 %), 12s: canary 60 searches, 0 5xx (0 %), 0 slower than 0.15s (0 %)
+17:55:22 step 2/2 (weight 50 %), 17s: canary 260 searches, 0 5xx (0 %), 0 slower than 0.15s (0 %)
+17:55:27 step 2/2 (weight 50 %), 22s: canary 360 searches, 0 5xx (0 %), 0 slower than 0.15s (0 %)
+17:55:27 action [read-only] read the canary's SLIs from Prometheus (16 looks so far)
+17:55:27 step 2/2 (weight 50 %) passed: 360 canary searches, 0 % 5xx, 0 % slow, after 22s
+17:55:27 weights now 0 100 0
+17:55:27 action [closed-loop] set weights 0/100/0 (promote): all 3 phases passed; last: 360 canary searches in step 2/2 (weight 50 %): 0 5xx (0 %), 0 slow (0 %), thresholds 10 % and 10 %
+17:55:27 record: /tmp/itsmlab6-bxg8kc04/run-2-rc.2/record/CHANGE.md
+17:55:27 outcome: promoted - all 3 phases passed; last: 360 canary searches in step 2/2 (weight 50 %): 0 5xx (0 %), 0 slow (0 %), thresholds 10 % and 10 % (91 s)

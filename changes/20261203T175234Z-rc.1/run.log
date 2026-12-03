@@ -1,0 +1,28 @@
+17:52:35 candidate itsmlab.local/lab6-candidate:7b1c2c6b33ac, stable ghcr.io/swasik/svcdesk-v2-seeded:2.0.0, strategy canary
+17:52:35 config: SLO window 30d; availability 0.99 (max burn 10); latency 0.99 under 0.15s (max burn 10); min_requests 150; interval 5s; timeout 165s; steps 10 50 % for 45 20 s
+17:52:35 Prometheus http://prometheus:9090; Caddy admin http://edge:2019
+17:52:35 gate: availability fails above 10 % 5xx (burn 10 x 99.01 %), latency above 10 % slower than 0.15s (burn 10 x 99.01 %, le="0.15"), each only with at least 5 bad searches
+17:52:35 action [read-only] read Caddy's weights before the change: 100 0 0
+ Container itsmlab6-626f0e5a-svcdesk-canary-1 Recreate 
+ Container itsmlab6-626f0e5a-svcdesk-canary-1 Recreated 
+ Container itsmlab6-626f0e5a-svcdesk-canary-1 Starting 
+ Container itsmlab6-626f0e5a-svcdesk-canary-1 Started 
+ Container itsmlab6-626f0e5a-svcdesk-canary-1 Waiting 
+ Container itsmlab6-626f0e5a-svcdesk-canary-1 Healthy 
+17:52:36 svcdesk-canary runs itsmlab.local/lab6-candidate:7b1c2c6b33ac
+17:52:36 action [closed-loop] start svcdesk-canary with the candidate at weight 0
+17:52:37 Prometheus: stable track 2.0.0, canary track 2.1.0-rc.1
+17:52:37 action [read-only] read svcdesk_build_info of both tracks from Prometheus (stable 2.0.0, canary 2.1.0-rc.1)
+17:52:37 action [read-only] read the canary's starting counters from Prometheus for shadow (weights 0/0/100, mirror only)
+17:52:37 weights now 0 0 100
+17:52:37 action [closed-loop] set weights 0/0/100 (shadow (weights 0/0/100, mirror only))
+17:52:42 shadow (weights 0/0/100, mirror only), 5s: canary 0 searches, 0 5xx (0 %), 0 slower than 0.15s (0 %)
+17:52:47 shadow (weights 0/0/100, mirror only), 10s: canary 40 searches, 0 5xx (0 %), 0 slower than 0.15s (0 %)
+17:52:52 shadow (weights 0/0/100, mirror only), 15s: canary 40 searches, 0 5xx (0 %), 0 slower than 0.15s (0 %)
+17:52:59 shadow (weights 0/0/100, mirror only), 22s: canary 40 searches, 0 5xx (0 %), 0 slower than 0.15s (0 %)
+17:53:00 action [read-only] read the canary's SLIs from Prometheus (4 looks so far)
+17:53:00 ROLL BACK: no data: the canary was observed answering 0 of 599 searches in the last 12 s, expected about 299.5 in shadow (weights 0/0/100, mirror only) - it stopped answering
+17:53:00 weights now 100 0 0
+17:53:00 action [closed-loop] set weights 100/0/0 (roll back): no data: the canary was observed answering 0 of 599 searches in the last 12 s, expected about 299.5 in shadow (weights 0/0/100, mirror only) - it stopped answering
+17:53:00 record: /tmp/itsmlab6-bxg8kc04/run-1-rc.1/record/CHANGE.md
+17:53:00 outcome: rolled-back - no data: the canary was observed answering 0 of 599 searches in the last 12 s, expected about 299.5 in shadow (weights 0/0/100, mirror only) - it stopped answering (26 s)

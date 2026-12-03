@@ -1,0 +1,50 @@
+18:00:22 candidate itsmlab.local/lab6-candidate:2475ebad0e5a, stable ghcr.io/swasik/svcdesk-v2-seeded:2.0.0, strategy flag
+18:00:22 config: SLO window 30d; availability 0.99 (max burn 10); latency 0.99 under 0.15s (max burn 10); min_requests 150; interval 5s; timeout 165s; steps 10 50 % for 45 20 s
+18:00:22 Prometheus http://prometheus:9090; Caddy admin http://edge:2019
+18:00:22 gate: availability fails above 10 % 5xx (burn 10 x 99.01 %), latency above 10 % slower than 0.15s (burn 10 x 99.01 %, le="0.15"), each only with at least 5 bad searches
+18:00:22 action [read-only] read Caddy's weights before the change: 100 0 0
+18:00:22 flag svcdesk-2-1 on for 0 % of searches
+18:00:22 [incident-channel] flag svcdesk-2-1 set to 0 % on for itsmlab.local/lab6-candidate:2475ebad0e5a - change CHG-20261203T180022Z, flag expires 2026-12-17T18:00:22Z
+18:00:23 action [closed-loop] flag svcdesk-2-1 to 0 % before the candidate starts (dark; expires 2026-12-17T18:00:22Z)
+ Container itsmlab6-626f0e5a-svcdesk-canary-1 Recreate 
+ Container itsmlab6-626f0e5a-svcdesk-canary-1 Recreated 
+ Container itsmlab6-626f0e5a-svcdesk-canary-1 Starting 
+ Container itsmlab6-626f0e5a-svcdesk-canary-1 Started 
+ Container itsmlab6-626f0e5a-svcdesk-canary-1 Waiting 
+ Container itsmlab6-626f0e5a-svcdesk-canary-1 Healthy 
+18:00:27 svcdesk-canary runs itsmlab.local/lab6-candidate:2475ebad0e5a
+18:00:27 action [closed-loop] start svcdesk-canary with the candidate at weight 0
+18:00:27 Prometheus: stable track 2.0.0, canary track 2.1.0-rc.2
+18:00:27 action [read-only] read svcdesk_build_info of both tracks from Prometheus (stable 2.0.0, canary 2.1.0-rc.2)
+18:00:27 weights now 0 100 0
+18:00:27 action [closed-loop] set weights 0/100/0 with the flag at 0 % (the candidate in place, dark)
+18:00:27 action [read-only] read the canary's starting counters from Prometheus for flag step 1/2 (10 % on)
+18:00:27 flag svcdesk-2-1 on for 10 % of searches
+18:00:27 [incident-channel] flag svcdesk-2-1 set to 10 % on for itsmlab.local/lab6-candidate:2475ebad0e5a - change CHG-20261203T180022Z, flag expires 2026-12-17T18:00:22Z
+18:00:29 action [closed-loop] flag svcdesk-2-1 to 10 % (flag step 1/2 (10 % on); expires 2026-12-17T18:00:22Z)
+18:00:34 flag step 1/2 (10 % on), 5s: canary 18 searches, 0 5xx (0 %), 0 slower than 0.15s (0 %)
+18:00:39 flag step 1/2 (10 % on), 10s: canary 35 searches, 0 5xx (0 %), 0 slower than 0.15s (0 %)
+18:00:44 flag step 1/2 (10 % on), 15s: canary 48 searches, 0 5xx (0 %), 0 slower than 0.15s (0 %)
+18:00:49 flag step 1/2 (10 % on), 20s: canary 75 searches, 0 5xx (0 %), 0 slower than 0.15s (0 %)
+18:00:54 flag step 1/2 (10 % on), 25s: canary 106 searches, 0 5xx (0 %), 0 slower than 0.15s (0 %)
+18:01:01 flag step 1/2 (10 % on), 32s: canary 130 searches, 0 5xx (0 %), 0 slower than 0.15s (0 %)
+18:01:07 flag step 1/2 (10 % on), 38s: canary 152 searches, 0 5xx (0 %), 0 slower than 0.15s (0 %)
+18:01:12 flag step 1/2 (10 % on), 43s: canary 173 searches, 0 5xx (0 %), 0 slower than 0.15s (0 %)
+18:01:17 flag step 1/2 (10 % on), 48s: canary 204 searches, 0 5xx (0 %), 0 slower than 0.15s (0 %)
+18:01:17 action [read-only] read the canary's SLIs from Prometheus (9 looks so far)
+18:01:17 flag step 1/2 (10 % on) passed: 204 canary searches, 0 % 5xx, 0 % slow, after 48s
+18:01:17 action [read-only] read the canary's starting counters from Prometheus for flag step 2/2 (50 % on)
+18:01:17 flag svcdesk-2-1 on for 50 % of searches
+18:01:17 [incident-channel] flag svcdesk-2-1 set to 50 % on for itsmlab.local/lab6-candidate:2475ebad0e5a - change CHG-20261203T180022Z, flag expires 2026-12-17T18:00:22Z
+18:01:19 action [closed-loop] flag svcdesk-2-1 to 50 % (flag step 2/2 (50 % on); expires 2026-12-17T18:00:22Z)
+18:01:24 flag step 2/2 (50 % on), 5s: canary 31 searches, 0 5xx (0 %), 0 slower than 0.15s (0 %)
+18:01:31 flag step 2/2 (50 % on), 12s: canary 236 searches, 1 5xx (0.4237288136 %), 0 slower than 0.15s (0 %)
+18:01:36 flag step 2/2 (50 % on), 17s: canary 236 searches, 1 5xx (0.4237288136 %), 0 slower than 0.15s (0 %)
+18:01:41 flag step 2/2 (50 % on), 22s: canary 321 searches, 1 5xx (0.3115264798 %), 0 slower than 0.15s (0 %)
+18:01:41 action [read-only] read the canary's SLIs from Prometheus (13 looks so far)
+18:01:41 flag step 2/2 (50 % on) passed: 321 canary searches, 0.3115264798 % 5xx, 0 % slow, after 22s
+18:01:41 flag svcdesk-2-1 on for 100 % of searches
+18:01:41 [incident-channel] flag svcdesk-2-1 set to 100 % on for itsmlab.local/lab6-candidate:2475ebad0e5a - change CHG-20261203T180022Z, flag expires 2026-12-17T18:00:22Z
+18:01:41 action [closed-loop] flag svcdesk-2-1 to 100 % (promote; remove the flag by 2026-12-17T18:00:22Z): all 2 phases passed; last: 321 canary searches in flag step 2/2 (50 % on): 1 5xx (0.3115264798 %), 0 slow (0 %), thresholds 10 % and 10 %
+18:01:41 record: /tmp/itsmlab6-bxg8kc04/run-6-rc.2/record/CHANGE.md
+18:01:41 outcome: promoted - all 2 phases passed; last: 321 canary searches in flag step 2/2 (50 % on): 1 5xx (0.3115264798 %), 0 slow (0 %), thresholds 10 % and 10 % (79 s)
