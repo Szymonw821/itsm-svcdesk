@@ -1,0 +1,27 @@
+# ai-generated: 50% - shape from the course's example; Claude Code (Opus 5.5) filled in my Lab 3 SLO and proposed the burn rates, the plan, shadow and flag
+# deploy.config.yaml - the plan and the thresholds of the Lab 6 release (RELEASE-SPEC.md R-07 to R-11).
+# Baseline: lab3: student - slo.md of my accepted Lab 3 submission (lab3/v1): 30d, availability 0.99,
+# latency 0.99 under 0.15 s. My kb-index profile (szymonw821) fails 0.29-0.38 % of searches and answers
+# none above 0.15 s in 4,800 measured, so the honest floor is about burn 0.3-0.4 on availability and ~0 on latency.
+lab6_deploy:
+  slo:                                 # R-08, R-09: equal to slo.md of the accepted Lab 3 submission
+    window: 30d
+    availability: {objective: 0.99}
+    latency: {objective: 0.99, threshold_seconds: 0.15}
+  gate:                                # R-09: max_burn_rate >= 1, and max_burn_rate x (1 - objective) <= 0.20
+    availability: {max_burn_rate: 10}  # a step fails when the canary's 5xx share exceeds 10 x (1 - 0.99) = 10 %
+    latency: {max_burn_rate: 10}       # ... or its share slower than 0.15 s exceeds 10 x (1 - 0.99) = 10 %
+    min_requests: 150                  # canary searches a step must have seen before it may pass; above the
+                                       # 120 a hang answers at most, so a hung canary can never pass step 1
+    interval: 5s                       # how often the gate reads Prometheus (the scrape interval)
+  steps:
+    - {weight: 10, min_duration: 45s}  # 4 searches/s: ~180 in 45 s, min_requests met after ~38 s + scrape lag
+    - {weight: 50, min_duration: 20s}  # 20 searches/s: ~400 in 20 s
+  timeout: 165s                        # the script's own deadline (the course kills it at 180 s)
+  shadow: {tool: nginx, min_requests: 150}   # Stretch 1: mirrored canary searches before any user meets the candidate;
+                                       # above the 120 a hang answers, so a hung candidate never leaves the shadow
+  flag:                                # Stretch 2: RELEASE_STRATEGY=flag ramps the flag instead of the weights
+    name: svcdesk-2-1
+    steps:
+      - {percent: 10, min_duration: 45s}
+      - {percent: 50, min_duration: 20s}
