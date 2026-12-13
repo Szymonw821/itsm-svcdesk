@@ -1,0 +1,9 @@
+{"TableDescription":{"TableName":"ticket_events","BillingMode":"PAY_PER_REQUEST","AttributeDefinitions":[{"AttributeName":"ticket_id","AttributeType":"S"},{"AttributeName":"seq","AttributeType":"N"}],"KeySchema":[{"AttributeName":"ticket_id","KeyType":"HASH"},{"AttributeName":"seq","KeyType":"RANGE"}],"CreationDateTime":1797192189.963,"TableStatus":"ACTIVE","TableId":"38436db0-f730-11f1-9d88-01fd795bf6ae"}}
+{}
+{}
+{"__type":"com.amazonaws.dynamodb.v20120810#ConditionalCheckFailedException","message":"The conditional request failed"}
+{}
+{"Item":{"ticket_id":{"S":"T-7"},"seq":{"N":"2"},"phase":{"S":"acknowledged"},"priority":{"S":"P3"},"state":{"S":"acknowledged"}}}
+{"Attributes":{"ticket_id":{"S":"T-7"},"seq":{"N":"3"},"phase":{"S":"resolved"},"priority":{"S":"P3"},"state":{"S":"closed"}}}
+{"Count":3,"ScannedCount":3,"Items":[{"seq":{"N":"1"},"phase":{"S":"created"},"state":{"S":"new"}},{"seq":{"N":"2"},"phase":{"S":"acknowledged"},"state":{"S":"acknowledged"}},{"seq":{"N":"3"},"phase":{"S":"resolved"},"state":{"S":"closed"}}]}
+{"TableDescription":{"TableName":"ticket_events","TableSizeBytes":0,"TableStatus":"DELETING","TableArn":"arn:scylla:alternator:alternator_ticket_events:scylla:table/ticket_events","TableId":"38436db0-f730-11f1-9d88-01fd795bf6ae","BillingModeSummary":{"LastUpdateToPayPerRequestDateTime":1797192189.963,"BillingMode":"PAY_PER_REQUEST"},"ProvisionedThroughput":{"ReadCapacityUnits":0,"WriteCapacityUnits":0,"NumberOfDecreasesToday":0},"WarmThroughput":{"ReadUnitsPerSecond":0,"WriteUnitsPerSecond":0,"Status":"DELETING"}}}
